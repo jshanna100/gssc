@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gssc"
+version = "0.0.9"
+description = "Greifswald Sleep Stage Classifier for automatic detection of sleep stages in polysomnographies."
+readme = "README.md"
+requires-python = ">=3.7"
+license = {text = "GNU Affero General Public License"}
+authors = [
+    {name = "Jevri Hanna", email = "jevri.hanna@gmail.com"}
+]
+maintainers = [
+    {name = "Jevri Hanna", email = "jevri.hanna@gmail.com"}
+]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Operating System :: Unix",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+]
+dependencies = [
+    "mne>=1.0.0",
+    "torch>=2.0.0",
+    "importlib-resources>=5.0.0",
+    "pandas>=2.0.0",
+    "matplotlib>=3.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jshanna100/gssc"
+Repository = "https://github.com/jshanna100/gssc"
+
+[project.scripts]
+gssc_infer = "gssc.command.com_infer:main"
+gssc_gui = "gssc.command.gui:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gssc*"]
+
+[tool.setuptools.package-data]
+gssc = ["nets/*.pt"]
