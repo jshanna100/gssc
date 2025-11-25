@@ -25,7 +25,18 @@ The GSSC uses PyTorch for deep learning implementation. All of the software the 
 following the instructions for your particular system.
 
 ### 3. Install GSCC
-If you have sucessfully completed the first two steps, you can now install the GSSC with:
+
+#### Option A: Using uv (recommended, faster)
+[uv](https://docs.astral.sh/uv/) is a modern, fast Python package installer. If you have uv installed:
+
+    uv pip install gssc
+
+For upgrading from a previous version:
+
+    uv pip install -U gssc
+
+#### Option B: Using pip (traditional)
+If you have successfully completed the first two steps, you can install the GSSC with:
 
     pip install gssc
 
