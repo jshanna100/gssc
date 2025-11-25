@@ -7,7 +7,7 @@ name = "gssc"
 version = "0.0.9"
 description = "Greifswald Sleep Stage Classifier for automatic detection of sleep stages in polysomnographies."
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.12"
 license = {text = "GNU Affero General Public License"}
 authors = [
     {name = "Jevri Hanna", email = "jevri.hanna@gmail.com"}
