@@ -248,23 +248,27 @@ def consensus(infs, certs, class_n=5, span=0.2):
     opt_infs = np.argmax(votes, axis=0)
     return opt_infs
 
+def _epoch_last_sample(sfreq):
+    # MNE includes tmax, so a 30-second epoch ends one sample before 30 s.
+    return round(30. * sfreq) - 1
+
 def prepare_inst(inst, sig_len, cut):
     sfreq = sig_len / 30.
     if isinstance(inst, mne.io.base.BaseRaw):
-        raw = inst.copy()
-        dur = raw.times[-1]
-        if dur % 30.:
-            overshoot = dur - (dur//30. * 30)
-            if cut == "back":
-                print("Cutting {} seconds from the back.".format(overshoot))
-                raw.crop(tmin=0, tmax=dur-overshoot)
+        raw_sfreq = inst.info["sfreq"]
+        last_sample = _epoch_last_sample(raw_sfreq)
+        events = mne.make_fixed_length_events(inst, duration=30.)
+        # MNE leaves any partial epoch at the back. Shift the events to
+        # end at the last sample instead when cutting from the front.
+        remaining = inst.last_samp - (events[-1, 0] + last_sample)
+        if remaining and cut in ("front", "back"):
+            print("Cutting {} seconds from the {}.".format(
+                remaining / raw_sfreq, cut))
             if cut == "front":
-                print("Cutting {} seconds from the front.".format(overshoot))
-                raw.crop(tmin=overshoot)
-        events = mne.make_fixed_length_events(raw, duration=30.)
-        epo = mne.Epochs(raw, events, tmin=0, tmax=30, picks=raw.ch_names,
-                         baseline=None)
-        start_time = inst.times[events[0, 0] - raw.first_samp]
+                events[:, 0] += remaining
+        epo = mne.Epochs(inst, events, tmin=0, tmax=last_sample / raw_sfreq,
+                         picks=inst.ch_names, baseline=None)
+        start_time = (events[0, 0] - inst.first_samp) / raw_sfreq
     elif isinstance(inst, mne.epochs.BaseEpochs):
         epo = inst.copy()
         start_time = 0
@@ -331,12 +335,14 @@ def graph_summary(stages, times, inst, eegs, outdir, fileroot):
     if len(eegs):
         inst.set_annotations(annot)
         events = mne.events_from_annotations(inst)
-        epo = mne.Epochs(inst, events[0], event_id=events[1], tmin=0., tmax=30.,
-                            baseline=None, preload=True)
+        sfreq = inst.info["sfreq"]
+        epo = mne.Epochs(inst, events[0], event_id=events[1], tmin=0.,
+                         tmax=_epoch_last_sample(sfreq) / sfreq,
+                         baseline=None, preload=True)
         n_fft = int(np.round(epo.info["sfreq"] * 4))
         psd = epo.compute_psd(fmax=30., method="welch", n_fft=4096,
                               picks=eegs)
-        psd_dat = np.log10(np.squeeze(psd.get_data().mean(axis=1)) * 1e12)
+        psd_dat = np.log10(psd.get_data().mean(axis=1) * 1e12)
         
         axes["A"].imshow(psd_dat.T, aspect="auto", vmin=-1, vmax=3., cmap="jet")
         yticks = np.arange(0, len(psd.freqs), 30)
